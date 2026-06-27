@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Italian Tax Calculator 2026</title>
+    <!-- LINK TO CHROME/ANDROID METADATA -->
+    <link rel="manifest" href="manifest.json">
+    <!-- IOS APP CAPABILITIES -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fisco2026">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; padding: 20px 15px; display: flex; justify-content: center; }
+        .container { max-width: 650px; width: 100%; background: #1e293b; padding: 25px; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid #334155; }
+        h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: #38bdf8; text-align: center; }
+        .subtitle { font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 24px; }
+        .section-title { font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid #334155; text-transform: uppercase; letter-spacing: 0.5px; }
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group.full { grid-column: span 2; }
+        label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: #94a3b8; }
+        input { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #475569; border-radius: 8px; font-size: 15px; color: #f8fafc; outline: none; }
+        input:focus { border-color: #38bdf8; }
+        .result-panel { background: #0f172a; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        .result-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: #cbd5e1; }
+        .result-row.total { margin-top: 14px; padding-top: 14px; border-top: 1px solid #334155; font-size: 16px; font-weight: 700; color: #38bdf8; }
+        .badge { background: #38bdf8; color: #0f172a; font-size: 10px; padding: 1px 4px; border-radius: 4px; font-weight: bold; margin-left: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calcolatore Fiscale 2026</h1>
+    <div class="subtitle">Income, Financial Capital Gains & Municipal Property Tax (Italy)</div>
+    
+    <div class="section-title">1. Reddito Ordinario (IRPEF)</div>
+    <div class="grid-inputs">
+        <div class="input-group full">
+            <label for="grossIncome">Gross Annual Income / RAL (€)</label>
+            <input type="number" id="grossIncome" value="40000">
+        </div>
+    </div>
+
+    <div class="section-title">2. Rendite Finanziarie (Capital Gains)</div>
+    <div class="grid-inputs">
+        <div class="input-group">
+            <label for="stockGains">Standard Capital Gains (€) <span class="badge">26%</span></label>
+            <input type="number" id="stockGains" value="2000">
+        </div>
+        <div class="input-group">
+            <label for="cryptoGains">Crypto Capital Gains (€) <span class="badge">33%</span></label>
+            <input type="number" id="cryptoGains" value="0">
+        </div>
+    </div>
+
+    <div class="section-title">3. Patrimoniale / Financial Wealth</div>
+    <div class="grid-inputs">
+        <div class="input-group">
+            <label for="financialAssets">Financial Portfolios / Abroad (€) <span class="badge">0.2%</span></label>
+            <input type="number" id="financialAssets" value="15000">
+        </div>
+        <div class="input-group">
+            <label for="bankAccountsBalance">Foreign Bank Account Avg Balance (€)</label>
+            <input type="number" id="bankAccountsBalance" value="6000">
+        </div>
+    </div>
+
+    <div class="section-title">4. Beni Immobili (Property Tax / IMU)</div>
+    <div class="grid-inputs">
+        <div class="input-group full">
+            <label for="renditaCatastale">Second Home Cadastral Income / Rendita Catastale (€)</label>
+            <input type="number" id="renditaCatastale" value="0">
+        </div>
+    </div>
+
+    <div class="section-title">Live Tax Breakdown Estimation</div>
+    <div class="result-panel">
+        <div class="result-row"><span>Gross Income Registered:</span><span id="outGross">€0.00</span></div>
+        <div class="result-row"><span>Ordinary State Income Tax (IRPEF):</span><span id="outIrpef">€0.00</span></div>
+        <div class="result-row"><span>Investment Substitute Tax:</span><span id="outInvestTax">€0.00</span></div>
+        <div class="result-row"><span>Financial Assets Stamp Duty (IVAFE):</span><span id="outWealthTax">€0.00</span></div>
+        <div class="result-row"><span>Municipal Real Estate Tax (IMU Estimate):</span><span id="outImuTax">€0.00</span></div>
+        <div class="result-row total"><span>Total Combined Tax Liability:</span><span id="outTotalTax">€0.00</span></div>
+        <div class="result-row" style="margin-top: 10px; font-size: 15px; color: #10b981; font-weight: 600;"><span>Estimated Net Liquidity Left:</span><span id="outNetTakeHome">€0.00</span></div>
+    </div>
+</div>
+
+<script>
+    const grossIncomeInput = document.getElementById('grossIncome');
+    const stockGainsInput = document.getElementById('stockGains');
+    const cryptoGainsInput = document.getElementById('cryptoGains');
+    const financialAssetsInput = document.getElementById('financialAssets');
+    const bankAccountsBalanceInput = document.getElementById('bankAccountsBalance');
+    const renditaCatastaleInput = document.getElementById('renditaCatastale');
+
+    const outGross = document.getElementById('outGross');
+    const outIrpef = document.getElementById('outIrpef');
+    const outInvestTax = document.getElementById('outInvestTax');
+    const outWealthTax = document.getElementById('outWealthTax');
+    const outImuTax = document.getElementById('outImuTax');
+    const outTotalTax = document.getElementById('outTotalTax');
+    const outNetTakeHome = document.getElementById('outNetTakeHome');
+
+    function formatEuro(val) { return '€' + val.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function calculateItalianTax() {
+        const ral = parseFloat(grossIncomeInput.value) || 0;
+        const stockGains = parseFloat(stockGainsInput.value) || 0;
+        const cryptoGains = parseFloat(cryptoGainsInput.value) || 0;
+        const assetValue = parseFloat(financialAssetsInput.value) || 0;
+        const accountBalance = parseFloat(bankAccountsBalanceInput.value) || 0;
+        const rendita = parseFloat(renditaCatastaleInput.value) || 0;
+
+        let irpef = 0;
+        if (ral <= 28000) { irpef = ral * 0.23; } 
+        else if (ral <= 50000) { irpef = (28000 * 0.23) + ((ral - 28000) * 0.33); } 
+        else { irpef = (28000 * 0.23) + (22000 * 0.33) + ((ral - 50000) * 0.43); }
+
+        const totalInvestmentTax = (stockGains * 0.26) + (cryptoGains * 0.33);
+        const assetWealthTax = assetValue * 0.002;
+        const bankAccountFlatTax = (accountBalance > 5000) ? 34.20 : 0;
+        const totalWealthTax = assetWealthTax + bankAccountFlatTax;
+
+        const imuTotal = (rendita * 1.05 * 160) * 0.0106;
+        const totalTaxSum = irpef + totalInvestmentTax + totalWealthTax + imuTotal;
+        const netTakeHome = (ral + stockGains + cryptoGains) - totalTaxSum;
+
+        outGross.textContent = formatEuro(ral);
+        outIrpef.textContent = formatEuro(irpef);
+        outInvestTax.textContent = formatEuro(totalInvestmentTax);
+        outWealthTax.textContent = formatEuro(totalWealthTax);
+        outImuTax.textContent = formatEuro(imuTotal);
+        outTotalTax.textContent = formatEuro(totalTaxSum);
+        outNetTakeHome.textContent = formatEuro(netTakeHome);
+    }
+
+    [grossIncomeInput, stockGainsInput, cryptoGainsInput, financialAssetsInput, bankAccountsBalanceInput, renditaCatastaleInput].forEach(inpt => inpt.addEventListener('input', calculateItalianTax));
+    calculateItalianTax();
+
+    // REGISTER THE PWA ENGINE
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('PWA active:', reg.scope))
+                .catch(err => console.log('Registration failed:', err));
+        });
+    }
+</script>
+</body>
+</html>
